@@ -1,60 +1,48 @@
 import tkinter as tk
-from tkinter import messagebox
 
-# function for do the calculation
+def press(key):
+    entry.insert(tk.END, key)
+    
+def clear():
+    entry.delete(0, tk.END)
+    
 def calculate():
     try:
-        num1 = float(entry_num1.get())
-        num2 = float(entry_num2.get())
-        operation = operation_var.get()
-
-        if operation == 'Add':
-            result = num1 + num2
-        elif operation == 'Subtract':
-            result = num1 - num2
-        elif operation == 'Multiply':
-            result = num1 * num2
-        elif operation == 'Divide':
-            if num2 != 0:
-                result = num1 / num2
-            else:
-                messagebox.showerror("Error", "Cannot divide by zero")
-                return
-        else:
-            messagebox.showerror("Error", "Invalid operation")
-            return
-
-        label_result.config(text=f"Result: {result}")
+        result = eval(entry.get())
+        entry.delete(0, tk.END)
+        entry.insert(tk.END, str(result))
+    except:
+        entry.delete(0, tk.END)
+        entry.insert(tk.END, "Error")
         
-    except ValueError:
-        messagebox.showerror("Error!", "Please enter valid numbers")
-
-# create the main window        
 root = tk.Tk()
 root.title("Simple Calculator")
+root.geometry("300x350")
+root.resizable(False, False)
 
+entry = tk.Entry(root, font=("Arial", 20), bd=2, relief=tk.RIDGE, justify="right")
+entry.pack(fill="x", padx=10, pady=10)
 
-# entries for numbers
-tk.Label(root, text="Number 1:").grid(row=0, column=0, padx=5, pady=5)
-entry_num1 = tk.Entry(root)
-entry_num1.grid(row=0, column=1, padx=5, pady=5)
+buttons = [
+    ("7", 0,0), ("8", 0,1), ("9", 0,2), ("+", 0,3),
+    ("4", 1,0), ("5", 1,1), ("6", 1,2), ("-", 1,3),
+    ("1", 2,0), ("2", 2,1), ("3", 2,2), ("*", 2,3),
+    ("C", 3,0), ("0", 3,1), ("=", 3,2), ("/", 3,3) 
+]
 
-tk.Label(root, text="Number 2:").grid(row=1, column=0, padx=5, pady=5)
-entry_num2 = tk.Entry(root)
-entry_num2.grid(row=1, column=1, padx=5, pady=5)
+frame = tk.Frame(root)
+frame.pack()
 
-# chose the operation
-operation_var = tk.StringVar(value="Add")
-tk.Label(root, text="Operation:").grid(row=2, column=0, padx=5, pady=5)
-operations_menu = tk.OptionMenu(root, operation_var, "Add", "Subtract", "Multiply", "Divide")
-operations_menu.grid(row=2, column=1, padx=5, pady=5)
-
-# button for calculate
-tk.Button(root, text="Calculate", command=calculate).grid(row=3, column=0, columnspan=2, pady=10)
-
-# show the result
-label_result = tk.Label(root, text="Result: ")
-label_result.grid(row=4, column=0, columnspan=2, pady=10)
-
-# run the main loop
+for text, row, col in buttons:
+    if text == "=":
+        btn = tk.Button(frame, text=text, width=5, height=2, font=("Arial", 14), command=calculate)
+    
+    elif text == "C":
+        btn = tk.Button(frame, text=text, width=5, height=2, font=("Arial", 14), command=clear)
+    
+    else:
+        btn = tk.Button(frame, text=text, width=5, height=2, font=("Arial", 14), command=lambda t=text: press(t))
+        
+    btn.grid(row=row, column=col, padx=5, pady=5)
+    
 root.mainloop()
